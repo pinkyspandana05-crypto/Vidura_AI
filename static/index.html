@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - RAG Pipeline</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/monokai.min.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/sidebar.css">
+    <link rel="stylesheet" href="/static/css/chat.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newSessionBtn" title="New chat">
+                    <i class="fas fa-plus"></i>
+                    <span>New chat</span>
+                </button>
+            </div>
+            
+            <nav class="session-list" id="sessionList">
+                <!-- Sessions will be dynamically inserted here -->
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="sidebar-actions">
+                    <button class="sidebar-action-btn" id="settingsBtn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="chat-header" id="chatHeader">
+                <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="header-title">
+                    <h1 id="sessionTitle">New Chat</h1>
+                    <span class="session-info" id="sessionInfo">0 messages</span>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="icon-btn" id="statsBtn" title="System Stats" aria-label="View statistics">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
+                    <button class="icon-btn" id="clearChatBtn" title="Clear Chat" aria-label="Clear conversation">
+                        <i class="fas fa-broom"></i>
+                    </button>
+                    <button class="icon-btn danger" id="deleteSessionBtn" title="Delete Session" aria-label="Delete session">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Container -->
+            <div class="chat-container" id="chatContainer">
+                <div class="messages-wrapper">
+                    <div class="messages-container" id="messagesContainer">
+                        <!-- Messages will be dynamically inserted here -->
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                        <div class="typing-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="typing-bubble">
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-container">
+                    <button class="mode-toggle-btn" id="documentBtn" title="Toggle document mode" aria-label="Toggle document mode">
+                        <i class="fas fa-file-alt"></i>
+                    </button>
+                    
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Message AI Assistant..."
+                            rows="1"
+                            maxlength="2000"
+                            aria-label="Message input"
+                        ></textarea>
+                    </div>
+                    
+                    <button class="send-btn" id="sendBtn" disabled title="Send message" aria-label="Send message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                
+                <div class="input-footer">
+                    <span class="char-counter" id="charCount">0/2000</span>
+                    <span class="system-status" id="systemStatus">Checking system...</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="modalOverlay" style="display: none;">
+        <div class="modal-dialog" id="confirmModal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Confirm Action</h2>
+                <button class="modal-close" onclick="document.getElementById('modalOverlay').style.display='none'" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('modalOverlay').style.display='none'">Cancel</button>
+                <button class="btn btn-danger" id="modalConfirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/conversationsManager.js"></script>
+    <script src="/static/js/sessionManager.js"></script>
+    <script>
+        window.sessionManager = new SessionManager();
+    </script>
+    <script src="/static/js/chatManager.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

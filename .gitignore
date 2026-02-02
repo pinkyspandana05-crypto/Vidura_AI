@@ -1,0 +1,25 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Local secrets
+.env
+
+# Local/offline assets (too large for GitHub)
+packages/
+models/
+documents/
+nltk_data/
+
+# Chroma / vector DB data
+data/vector_db/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+

@@ -1,0 +1,597 @@
+/* Modern Chat Interface - ChatGPT/Gemini Style */
+
+/* Chat Header */
+.chat-header {
+    height: var(--header-height);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-light);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+/* Dark theme header */
+:root.theme-dark .chat-header {
+    background: rgba(33, 33, 33, 0.85);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root.theme-auto .chat-header {
+        background: rgba(33, 33, 33, 0.85);
+    }
+}
+
+.mobile-toggle {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+}
+
+.mobile-toggle:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.header-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.header-title h1 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.125rem;
+}
+
+.session-info {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Chat Container */
+.chat-container {
+    flex: 1; /* CRITICAL: Allows it to expand and fill the vertical space */
+    overflow-y: auto; /* CRITICAL: Makes the messages scrollable */
+    overflow-x: hidden;
+    /* NO max-width or margin: auto here! That's the job of messages-wrapper */
+}
+
+.messages-wrapper {
+    max-width: 48rem; /* CRITICAL: Limits the width of content */
+    margin: 0 auto; /* CRITICAL: Centers the content in the chat-container */
+    padding: 1.5rem 1rem 1.5rem;
+}
+
+.messages-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Message Styles */
+.message {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    animation: messageSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.message.user {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: white;
+}
+
+.message.user .message-avatar {
+    background: var(--accent-primary);
+}
+
+.message.bot .message-avatar,
+.message.thinking .message-avatar {
+    background: var(--text-secondary);
+}
+
+.message-content {
+    /* REMOVE: flex: 1; */ /* This forces it to fill the entire width */
+    min-width: 0;
+    
+    /* ADD this to restrict the content block itself */
+    max-width: 100%; /* Ensures it doesn't spill out of the parent `.message` */
+}
+
+.message-bubble {
+    padding: 0.875rem 1.125rem;
+    border-radius: 1.25rem;
+    line-height: 1.6;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.message.user .message-bubble {
+    background: var(--accent-primary);
+    color: white;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.message.bot .message-bubble {
+    background: var(--bg-secondary);
+    border-bottom-left-radius: 0.25rem;
+}
+
+/* Thinking Message */
+.message.thinking .message-bubble {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-light);
+    border-bottom-left-radius: 0.25rem;
+    padding: 1rem 1.25rem;
+}
+
+.thinking-dots {
+    display: inline-block;
+    color: var(--text-tertiary);
+    font-size: 1.125rem;
+    letter-spacing: 0.125rem;
+    animation: thinkingPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes thinkingPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+/* Message Meta */
+.message-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding: 0 0.25rem;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.message-actions {
+    display: flex;
+    gap: 0.25rem;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.message:hover .message-actions {
+    opacity: 1;
+}
+
+.message-action {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    background: transparent;
+}
+
+.message-action:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.message-action.copy-success {
+    color: var(--accent-primary);
+}
+
+/* Message Content Formatting */
+.message-bubble a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.message-bubble strong {
+    font-weight: 600;
+}
+
+.message-bubble em {
+    font-style: italic;
+}
+
+.message-bubble code {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 0.875em;
+}
+
+.message.user .message-bubble code {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.message-bubble pre {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    position: relative; /* CRITICAL: Enables absolute positioning of .code-actions */
+}
+
+.message-bubble pre code {
+    background: none;
+    padding: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+/* NEW STYLES FOR LANGUAGE LABEL AND COPY BUTTON CONTAINER */
+.code-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    /* Use a semi-transparent dark background, or match your Monokai theme */
+    background-color: rgba(33, 33, 33, 0.8); 
+    border-bottom-left-radius: var(--radius-md);
+    border-top-right-radius: var(--radius-md); /* Match PRE border radius */
+    z-index: 10;
+}
+
+.code-lang-label {
+    /* Assuming Monokai-like theme: light text, monospace font */
+    color: #f8f8f2; 
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+    background-color: rgba(255, 255, 255, 0.1); /* Slightly lighter background for contrast */
+    border-radius: 3px;
+    user-select: none;
+    line-height: 1;
+}
+
+.code-copy-btn {
+    /* Overriding previous button styles to fit the header look */
+    background: none !important;
+    border: none !important;
+    color: #f8f8f2 !important; /* White/light color */
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 0.75rem !important;
+    opacity: 0.8;
+}
+
+.code-copy-btn:hover {
+    background: none !important;
+    color: white !important;
+    opacity: 1;
+}
+/* END NEW STYLES */
+
+/* Original, redundant code-copy-btn styles removed/modified based on new structure */
+/* The block below is no longer needed/relevant due to the new .code-actions structure */
+/*
+.code-copy-btn {
+    position: absolute !important;
+    top: 0.5rem !important;
+    right: 0.5rem !important;
+    background: var(--bg-hover) !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 0.375rem 0.625rem !important;
+    font-size: 0.75rem !important;
+    color: var(--text-secondary) !important;
+    cursor: pointer !important;
+}
+
+.code-copy-btn:hover {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+*/
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0 0 1.5rem;
+}
+
+.typing-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.typing-bubble {
+    background: var(--bg-secondary);
+    padding: 0.875rem 1.125rem;
+    border-radius: 1.25rem;
+    border-bottom-left-radius: 0.25rem;
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+}
+
+.typing-bubble .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+    animation: typingDot 1.4s ease-in-out infinite;
+}
+
+.typing-bubble .dot:nth-child(1) { animation-delay: 0s; }
+.typing-bubble .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-bubble .dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingDot {
+    0%, 60%, 100% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+    30% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* Input Area */
+.input-area {
+    border-top: 1px solid var(--border-light);
+    background: var(--bg-primary);
+    padding: 1.25rem 1rem 1.5rem;
+}
+
+.input-container {
+    max-width: 48rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.mode-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+}
+
+.mode-toggle-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.mode-toggle-btn.active,
+.mode-toggle-btn.btn-primary {
+    background: var(--accent-primary);
+    color: white;
+    border-color: var(--accent-primary);
+}
+
+.input-wrapper {
+    flex: 1;
+    position: relative;
+}
+
+.input-wrapper textarea {
+    width: 100%;
+    min-height: 48px;
+    max-height: 200px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    resize: none;
+    transition: all var(--transition-fast);
+}
+
+.input-wrapper textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.input-wrapper textarea::placeholder {
+    color: var(--text-tertiary);
+}
+
+.send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+}
+
+.send-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: scale(1.05);
+}
+
+.send-btn:disabled {
+    background: var(--bg-tertiary);
+    color: var(--text-tertiary);
+}
+
+.input-footer {
+    max-width: 48rem;
+    margin: 0.5rem auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.5rem;
+}
+
+.char-counter {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+.char-counter.warning {
+    color: #f59e0b;
+}
+
+.char-counter.error {
+    color: var(--danger);
+}
+
+.system-status {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+}
+
+/* Message Animations */
+@keyframes messageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .mobile-toggle {
+        display: flex;
+    }
+    
+    .chat-header {
+        padding: 0 1rem;
+    }
+    
+    .messages-wrapper {
+        padding: 1rem 0.75rem;
+    }
+    
+    .message {
+        gap: 0.75rem;
+    }
+    
+    .message-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+    
+    .message-bubble {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .input-area {
+        padding: 1rem 0.75rem 1.25rem;
+    }
+    
+    .input-container {
+        gap: 0.5rem;
+    }
+    
+    .mode-toggle-btn,
+    .send-btn {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .input-wrapper textarea {
+        font-size: 1rem; /* iOS zoom fix */
+        padding: 0.625rem 0.875rem;
+    }
+    
+    .header-actions {
+        gap: 0.25rem;
+    }
+    
+    .icon-btn {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* Empty State in Chat */
+.messages-container .empty-state {
+    padding: 6rem 2rem;
+}
+
+.messages-container .empty-state i {
+    font-size: 4rem;
+}
+
+/* Smooth Scrolling */
+.chat-container {
+    scroll-behavior: smooth;
+}
+
+/* Selection Colors */
+.message.user .message-bubble ::selection {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.message.bot .message-bubble ::selection {
+    background: rgba(16, 163, 127, 0.2);
+}
