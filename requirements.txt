@@ -73,7 +73,6 @@ langdetect==1.0.9
 langgraph-checkpoint==3.0.1
 langgraph-sdk==0.3.1
 langsmith==0.4.32
-llama_cpp_python==0.3.16
 lxml==6.0.2
 markdown-it-py==4.0.0
 MarkupSafe==3.0.3
@@ -197,3 +196,4 @@ xxhash==3.6.0
 yarl==1.20.1
 zipp==3.23.0
 zstandard==0.25.0
+
